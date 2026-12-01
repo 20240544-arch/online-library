@@ -16,19 +16,19 @@
   var authorInput = document.getElementById('book-author');
   var categorySelect = document.getElementById('book-category');
   var searchBtn = document.getElementById('search-btn');
+  var clearBtn = document.getElementById('clear-btn');
 
+  var resultsCount = document.getElementById('results-count');
   var grid = document.getElementById('books-grid');
   var emptyState = document.getElementById('books-empty');
   var emptyTitle = document.getElementById('empty-title');
   var emptyText = document.getElementById('empty-text');
 
-  // "programming" -> "Programming" (category values may be stored in lower case)
   function capitalize(text) {
     text = String(text || '');
     return text.charAt(0).toUpperCase() + text.slice(1);
   }
 
-  // one book card (the same look as the cards on the home page)
   function createBookCard(book) {
     var card = createEl('article', null, 'card');
     var body = createEl('div');
@@ -57,7 +57,6 @@
     return String(value || '').toLowerCase().indexOf(wanted) !== -1;
   }
 
-  // read the filters, keep the matching books and draw them
   function applyFilters() {
     var title = trimValue(titleInput.value).toLowerCase();
     var author = trimValue(authorInput.value).toLowerCase();
@@ -69,6 +68,10 @@
         contains(book.author, author) &&
         (category === '' || String(book.category || '').toLowerCase() === category);
     });
+
+    if (resultsCount) {
+      resultsCount.textContent = 'Showing ' + matches.length + ' of ' + all.length + ' book(s).';
+    }
 
     grid.textContent = '';
     matches.forEach(function (book) {
@@ -85,7 +88,18 @@
     emptyState.hidden = matches.length > 0;
   }
 
+  function clearFilters() {
+    titleInput.value = '';
+    authorInput.value = '';
+    categorySelect.value = '';
+    applyFilters();
+  }
+
   searchBtn.addEventListener('click', applyFilters);
+  if (clearBtn) {
+    clearBtn.addEventListener('click', clearFilters);
+  }
+
   [titleInput, authorInput].forEach(function (input) {
     input.addEventListener('input', applyFilters);
     input.addEventListener('keydown', function (event) {

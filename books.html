@@ -111,13 +111,14 @@
                 </div>
 
                 <button type="button" id="search-btn" class="btn btn-primary" style="height: 42px; padding: 0 1.5rem;">Search</button>
+                <button type="button" id="clear-btn" class="btn btn-secondary" style="height: 42px; padding: 0 1.5rem;">Clear</button>
             </div>
         </section>
 
 
         <section class="books-section">
             <h2 style="font-size: 1.4rem; color: #1e293b; margin-bottom: 0.25rem;">Books Collection</h2>
-            <p style="color: var(--text-muted, #64748b); margin-bottom: 1.5rem;">Browse our books and explore their details.</p>
+            <p id="results-count" style="color: var(--text-muted, #64748b); margin-bottom: 1.5rem;">Showing 0 book(s).</p>
 
             <!-- Cards are made by books.js from the books in storage -->
             <div class="grid" id="books-grid"></div>

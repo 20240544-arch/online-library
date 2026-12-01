@@ -6,6 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Alexandria Library | Add/Edit Book</title>
     <link rel="stylesheet" href="css/style.css">
+    <script src="js/storage.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/nav.js" defer></script>
+    <script src="js/validation.js" defer></script>
+    <script src="js/add-edit-book.js" defer></script>
 
     <style>
         .form-container {
@@ -86,10 +91,11 @@
 
     <div class="form-container">
 
-        <h1>Add / Edit Book</h1>
+        <h1 id="page-heading">Add Book</h1>
         <p>Enter the book information below.</p>
         <p id="form-message" class="form-message" hidden></p>
-        <form id="book-form" class="book-form" novalidate>
+
+        <form id="book-form" class="book-form">
 
             <div>
                 <label for="book-id">Book ID</label>
@@ -100,13 +106,16 @@
             <div>
                 <label for="title">Book Title *</label>
                 <input type="text" id="title" name="title"
-                       placeholder="Enter book title" required>
+                       placeholder="Enter book title"
+                       required minlength="2" maxlength="100">
             </div>
 
             <div>
                 <label for="author">Author *</label>
                 <input type="text" id="author" name="author"
-                       placeholder="Enter author name" required>
+                       placeholder="Enter author name"
+                       required pattern="[A-Za-z .-]+"
+                       title="Letters, spaces, dots and hyphens only">
             </div>
 
             <div>
@@ -124,19 +133,12 @@
             <div>
                 <label for="description">Description *</label>
                 <textarea id="description" name="description"
-                          placeholder="Enter book description" required></textarea>
-            </div>
-
-            <div>
-                <label for="availability">Availability *</label>
-                <select id="availability" name="availability" required>
-                    <option value="Available">Available</option>
-                    <option value="Borrowed">Borrowed</option>
-                </select>
+                          placeholder="Enter book description (at least 20 characters)"
+                          required minlength="20" maxlength="500"></textarea>
             </div>
 
             <div class="form-buttons">
-                <button type="submit" class="btn btn-primary">
+                <button type="submit" class="btn btn-primary" id="submit-btn">
                     Save Book
                 </button>
 
@@ -153,14 +155,9 @@
 
 <footer>
     <div class="container">
-        <p>&copy; 2026 Alexandria Digital Library - IS231 Web Technology Phase 1 Project.</p>
+        <p>&copy; 2026 Alexandria Digital Library - IS231 Web Technology Phase 2 Project.</p>
     </div>
 </footer>
-<script src="js/storage.js"></script>
-<script src="js/auth.js"></script>
-<script src="js/nav.js"></script>
-<script src="js/validation.js"></script>
-<script src="js/add-edit-book.js"></script>
 
 </body>
 </html>
