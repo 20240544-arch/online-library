@@ -93,23 +93,9 @@
     </style>
 </head>
 
-<body>
+<body hidden>
 
-<header class="navbar">
-    <div class="container nav-container">
-        <a href="index.html" class="logo">Alexandria Library</a>
-
-        <nav>
-            <ul class="nav-links">
-                <li><a href="index.html">Home</a></li>
-                <li><a href="books.html">Catalogue</a></li>
-                <li><a href="admin-books.html" class="active">Admin Dashboard</a></li>
-                <li><span class="role-badge">Admin</span></li>
-                <li><a href="index.html" class="btn btn-secondary btn-logout">Logout</a></li>
-            </ul>
-        </nav>
-    </div>
-</header>
+<header class="navbar" id="navbar"></header>
 
 <main class="container">
 
@@ -130,6 +116,8 @@
             </a>
         </div>
 
+       <p id="admin-message" class="form-message" role="alert" hidden></p>
+
         <div class="table-wrapper">
             <table class="books-table" id="books-table">
 
@@ -140,100 +128,21 @@
                     <th>Author</th>
                     <th>Category</th>
                     <th>Availability</th>
+                    <th>Borrowed By</th>
                     <th>Actions</th>
                 </tr>
                 </thead>
 
-                <tbody>
-
-                <tr>
-                    <td>CS-101</td>
-                    <td>Clean Code</td>
-                    <td>Robert C. Martin</td>
-                    <td>Programming</td>
-                    <td><span class="badge badge-available">Available</span></td>
-                    <td>
-                        <a href="add-edit-book.html" class="edit-btn">Edit</a>
-                        <button type="button" class="delete-btn">Delete</button>
-                    </td>
-                </tr>
-
-                <tr>
-                    <td>NET-203</td>
-                    <td>Computer Networking</td>
-                    <td>Andrew S. Tanenbaum</td>
-                    <td>Networking</td>
-                    <td><span class="badge badge-borrowed">Borrowed</span></td>
-                    <td>
-                        <a href="add-edit-book.html" class="edit-btn">Edit</a>
-                        <button type="button" class="delete-btn">Delete</button>
-                    </td>
-                </tr>
-
-                <tr>
-                    <td>NET-202</td>
-                    <td>Pro C# 10 with .NET 6</td>
-                    <td>Andrew Troelsen</td>
-                    <td>Programming</td>
-                    <td><span class="badge badge-borrowed">Borrowed</span></td>
-                    <td>
-                        <a href="add-edit-book.html" class="edit-btn">Edit</a>
-                        <button type="button" class="delete-btn">Delete</button>
-                    </td>
-                </tr>
-
-                <tr>
-                    <td>DB-303</td>
-                    <td>Database System Concepts</td>
-                    <td>Abraham Silberschatz</td>
-                    <td>Database</td>
-                    <td><span class="badge badge-available">Available</span></td>
-                    <td>
-                        <a href="add-edit-book.html" class="edit-btn">Edit</a>
-                        <button type="button" class="delete-btn">Delete</button>
-                    </td>
-                </tr>
-
-                <tr>
-                    <td>SCI-404</td>
-                    <td>A Brief History of Time</td>
-                    <td>Stephen Hawking</td>
-                    <td>Science</td>
-                    <td><span class="badge badge-available">Available</span></td>
-                    <td>
-                        <a href="add-edit-book.html" class="edit-btn">Edit</a>
-                        <button type="button" class="delete-btn">Delete</button>
-                    </td>
-                </tr>
-
-                <tr>
-                    <td>AI-505</td>
-                    <td>Artificial Intelligence</td>
-                    <td>Stuart Russell</td>
-                    <td>Programming</td>
-                    <td><span class="badge badge-available">Available</span></td>
-                    <td>
-                        <a href="add-edit-book.html" class="edit-btn">Edit</a>
-                        <button type="button" class="delete-btn">Delete</button>
-                    </td>
-                </tr>
-
-                <tr>
-                    <td>LIT-606</td>
-                    <td>Animal Farm</td>
-                    <td>George Orwell</td>
-                    <td>Literature</td>
-                    <td><span class="badge badge-borrowed">Borrowed</span></td>
-                    <td>
-                        <a href="add-edit-book.html" class="edit-btn">Edit</a>
-                        <button type="button" class="delete-btn">Delete</button>
-                    </td>
-                </tr>
+                <tbody id="books-tbody">
 
                 </tbody>
 
             </table>
         </div>
+        <section class="empty-state" id="books-empty" hidden>
+            <h3>No Books Yet</h3>
+            <p>The library has no books at the moment. Click "+ Add New Book" to add your first book.</p>
+        </section>
 
     </section>
 
@@ -245,18 +154,12 @@
     </div>
 </footer>
 
-<script>
-    // Simple interactive delete handler
-    document.getElementById('books-table').addEventListener('click', function(e) {
-        if (e.target.classList.contains('delete-btn')) {
-            const row = e.target.closest('tr');
-            const title = row.children[1].textContent;
-            if (confirm(`Are you sure you want to delete "${title}"?`)) {
-                row.remove();
-            }
-        }
-    });
-</script>
+<script src="js/storage.js" defer></script>
+<script src="js/auth.js" defer></script>
+<script src="js/nav.js" defer></script>
+<script src="js/validation.js" defer></script>
+<script src="js/admin-books.js" defer></script>
+
 
 </body>
 </html>
