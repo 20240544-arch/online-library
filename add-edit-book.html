@@ -78,24 +78,9 @@
     </style>
 </head>
 
-<body>
+<body hidden>
 
-<header class="navbar">
-    <div class="container nav-container">
-        <a href="index.html" class="logo">Alexandria Library</a>
-
-        <nav>
-            <ul class="nav-links">
-                <li><a href="index.html">Home</a></li>
-                <li><a href="books.html">Catalogue</a></li>
-                <li><a href="my-borrowed.html">My Borrowed</a></li>
-                <li><a href="admin-books.html" class="active">Admin Dashboard</a></li>
-                <li><a href="login.html">Login</a></li>
-                <li><a href="signup.html" class="btn btn-primary btn-register">Register</a></li>
-            </ul>
-        </nav>
-    </div>
-</header>
+<header class="navbar" id="navbar"></header>
 
 <main class="container">
 
@@ -103,8 +88,8 @@
 
         <h1>Add / Edit Book</h1>
         <p>Enter the book information below.</p>
-
-        <form class="book-form">
+        <p id="form-message" class="form-message" hidden></p>
+        <form id="book-form" class="book-form" novalidate>
 
             <div>
                 <label for="book-id">Book ID</label>
@@ -128,11 +113,11 @@
                 <label for="category">Category *</label>
                 <select id="category" name="category" required>
                     <option value="">Select Category</option>
-                    <option value="programming">Programming</option>
-                    <option value="networking">Networking</option>
-                    <option value="database">Database</option>
-                    <option value="science">Science</option>
-                    <option value="literature">Literature</option>
+                    <option value="Programming">Programming</option>
+                    <option value="Networking">Networking</option>
+                    <option value="Database">Database</option>
+                    <option value="Science">Science</option>
+                    <option value="Literature">Literature</option>
                 </select>
             </div>
 
@@ -145,13 +130,13 @@
             <div>
                 <label for="availability">Availability *</label>
                 <select id="availability" name="availability" required>
-                    <option value="available">Available</option>
-                    <option value="borrowed">Borrowed</option>
+                    <option value="Available">Available</option>
+                    <option value="Borrowed">Borrowed</option>
                 </select>
             </div>
 
             <div class="form-buttons">
-                <button type="button" class="btn btn-primary">
+                <button type="submit" class="btn btn-primary">
                     Save Book
                 </button>
 
@@ -171,6 +156,11 @@
         <p>&copy; 2026 Alexandria Digital Library - IS231 Web Technology Phase 1 Project.</p>
     </div>
 </footer>
+<script src="js/storage.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/validation.js"></script>
+<script src="js/add-edit-book.js"></script>
 
 </body>
 </html>
