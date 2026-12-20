@@ -71,7 +71,8 @@
 // Display correct status and button
     function showBookStatus() {
 
-        if (book.status === 'Available') {
+        if (book.status === 'Available'&&
+        book.borrowedBy == null) {
             status.textContent = 'Available';
             status.className = 'badge badge-available';
             button.textContent = 'Borrow This Book';
@@ -114,7 +115,10 @@
         var updated = null;
 
         // Borrow available book
-        if (currentBook.status === 'Available') {
+        if (
+            currentBook.status === 'Available' &&
+            currentBook.borrowedBy == null)
+         {
 
             updated = update(TABLES.BOOKS, bookId, {
                 status: 'Borrowed',
