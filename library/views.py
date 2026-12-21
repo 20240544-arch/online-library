@@ -1,8 +1,11 @@
-from django.http import JsonResponse
-from django.shortcuts import render
-from django.views.decorators.http import require_POST
+from django.contrib.auth.decorators import login_required
 from django.db import transaction
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
+from django.views.decorators.http import require_POST
+
+from .forms import SearchForm
 from .models import Book
 
 
@@ -68,7 +71,6 @@ def return_book(request, book_id):
         'success': False,
         'message': 'You cannot return this book.'
     }, status=403)
-from django.contrib.auth.decorators import login_required
 
 
 @login_required
@@ -80,4 +82,49 @@ def my_borrowed_books(request):
 
     return render(request, 'library/my_books.html', {
         'books': books
+    })
+
+
+
+
+@login_required
+def book_list(request):
+    form = SearchForm(request.GET or None)
+    books = Book.objects.all().order_by('title')
+    searching = False
+
+    if form.is_valid():
+        title = form.cleaned_data['title']
+        author = form.cleaned_data['author']
+        category = form.cleaned_data['category']
+
+        if title:
+            books = books.filter(title__icontains=title)
+        if author:
+            books = books.filter(author__icontains=author)
+        if category:
+            books = books.filter(category=category)
+
+        searching = bool(title or author or category)
+
+    return render(request, 'library/book_list.html', {
+        'form': form,
+        'books': books,
+        'result_count': books.count(),
+        'total_count': Book.objects.count(),
+        'searching': searching,
+    })
+
+
+@login_required
+def book_detail(request, book_id):
+    book = get_object_or_404(Book, pk=book_id)
+
+    return render(request, 'library/book_detail.html', {
+        'book': book,
+        'can_borrow': book.status == Book.Status.AVAILABLE,
+        'can_return': (
+            book.status == Book.Status.BORROWED
+            and book.borrowed_by_id == request.user.id
+        ),
     })
