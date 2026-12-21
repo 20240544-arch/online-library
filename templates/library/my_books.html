@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Borrowed Books</title>
+</head>
+<body>
+
+<h1>My Borrowed Books</h1>
+
+{% if books %}
+{% for book in books %}
+<div class="book-card">
+    <h2>{{ book.title }}</h2>
+    <p>Author: {{ book.author }}</p>
+    <p>Category: {{ book.category }}</p>
+    <p>Status: {{ book.status }}</p>
+
+    <form method="POST"
+          action="{% url 'library:return_book' book.id %}">
+        {% csrf_token %}
+        <button type="submit">Return Book</button>
+    </form>
+</div>
+{% endfor %}
+{% else %}
+<p>You have no borrowed books.</p>
+{% endif %}
+
+<a href="/">Back to Home</a>
+
+</body>
+</html>
