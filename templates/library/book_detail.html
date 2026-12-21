@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ book.title }}{% endblock %}
+
+{% block content %}
+<section class="catalogue-header">
+    <a href="{% url 'library:book_list' %}">&larr; Back to Catalogue</a>
+    <h1>{{ book.title }}</h1>
+</section>
+
+<article class="card">
+    <span class="badge {% if book.status == 'Available' %}badge-available{% else %}badge-borrowed{% endif %}">
+        {{ book.status }}
+    </span>
+    <p class="book-id">ID-{{ book.id }}</p>
+    <p class="book-author">By {{ book.author }}</p>
+    <p class="book-category">Category: {{ book.category }}</p>
+    <p class="book-description">{{ book.description }}</p>
+
+    {% if can_borrow %}
+    <form method="post" action="{% url 'library:borrow_book' book.id %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary">Borrow Book</button>
+    </form>
+    {% elif can_return %}
+    <form method="post" action="{% url 'library:return_book' book.id %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary">Return Book</button>
+    </form>
+    {% else %}
+    <button type="button" class="btn btn-secondary" disabled>Currently Borrowed</button>
+    {% endif %}
+</article>
+{% endblock %}
