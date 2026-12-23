@@ -1,3 +1,4 @@
+
 from functools import wraps
 
 from django.contrib import messages
@@ -8,53 +9,80 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from accounts.models import User
-from .forms import BookModelForm, SearchForm
+
+from .forms import BookForm, SearchForm
 from .models import Book
 
 
-def admin_required(view):
-    """Restrict project book management to authenticated Admin-role accounts."""
-    @wraps(view)
+def admin_required(view_func):
+    """Restrict book management to authenticated Admin accounts."""
+
+    @wraps(view_func)
     @login_required
-    def wrapped(request, *args, **kwargs):
+    def wrapper(request, *args, **kwargs):
         if request.user.role != User.Role.ADMIN:
-            messages.error(request, 'You do not have permission to manage books.')
+            messages.error(
+                request,
+                'You do not have permission to manage books.'
+            )
             return redirect('library:book_list')
-        return view(request, *args, **kwargs)
-    return wrapped
+
+        return view_func(request, *args, **kwargs)
+
+    return wrapper
 
 
 def home(request):
-    return render(request, 'home.html', {'book_count': Book.objects.count()})
+    return render(
+        request,
+        'home.html',
+        {'book_count': Book.objects.count()}
+    )
 
 
 @login_required
 def book_list(request):
     form = SearchForm(request.GET or None)
+
     books = Book.objects.all().order_by('title')
     searching = False
+
     if form.is_valid():
-        title, author, category = (form.cleaned_data[key] for key in ('title', 'author', 'category'))
+        title = form.cleaned_data['title']
+        author = form.cleaned_data['author']
+        category = form.cleaned_data['category']
+
         if title:
             books = books.filter(title__icontains=title)
+
         if author:
             books = books.filter(author__icontains=author)
+
         if category:
             books = books.filter(category=category)
+
         searching = bool(title or author or category)
+
     return render(request, 'library/book_list.html', {
-        'form': form, 'books': books, 'result_count': books.count(),
-        'total_count': Book.objects.count(), 'searching': searching,
+        'form': form,
+        'books': books,
+        'result_count': books.count(),
+        'total_count': Book.objects.count(),
+        'searching': searching,
     })
 
 
 @login_required
 def book_detail(request, book_id):
     book = get_object_or_404(Book, pk=book_id)
+
     return render(request, 'library/book_detail.html', {
         'book': book,
         'can_borrow': book.status == Book.Status.AVAILABLE,
-        'can_return': book.status == Book.Status.BORROWED and book.borrowed_by_id == request.user.id,
+        'can_return': (
+            book.status == Book.Status.BORROWED
+            and book.borrowed_by_id == request.user.id
+        ),
     })
 
 
@@ -63,12 +91,20 @@ def book_detail(request, book_id):
 def borrow_book(request, book_id):
     with transaction.atomic():
         updated = Book.objects.filter(
-            pk=book_id, status=Book.Status.AVAILABLE, borrowed_by__isnull=True,
-        ).update(status=Book.Status.BORROWED, borrowed_by=request.user, borrow_date=timezone.now())
+            pk=book_id,
+            status=Book.Status.AVAILABLE,
+            borrowed_by__isnull=True,
+        ).update(
+            status=Book.Status.BORROWED,
+            borrowed_by=request.user,
+            borrow_date=timezone.now(),
+        )
+
     if updated:
         messages.success(request, 'Book borrowed successfully.')
     else:
         messages.error(request, 'This book is no longer available.')
+
     return redirect('library:book_detail', book_id=book_id)
 
 
@@ -76,56 +112,142 @@ def borrow_book(request, book_id):
 @login_required
 def return_book(request, book_id):
     updated = Book.objects.filter(
-        pk=book_id, status=Book.Status.BORROWED, borrowed_by=request.user,
-    ).update(status=Book.Status.AVAILABLE, borrowed_by=None, borrow_date=None)
+        pk=book_id,
+        status=Book.Status.BORROWED,
+        borrowed_by=request.user,
+    ).update(
+        status=Book.Status.AVAILABLE,
+        borrowed_by=None,
+        borrow_date=None,
+    )
+
     if updated:
         messages.success(request, 'Book returned successfully.')
     else:
-        messages.error(request, 'You can only return a book that you borrowed.')
+        messages.error(
+            request,
+            'You can only return a book that you borrowed.'
+        )
+
     return redirect('library:my_borrowed_books')
 
 
 @login_required
 def my_borrowed_books(request):
-    books = Book.objects.filter(borrowed_by=request.user, status=Book.Status.BORROWED).order_by('-borrow_date')
-    return render(request, 'library/my_books.html', {'books': books})
+    books = Book.objects.filter(
+        borrowed_by=request.user,
+        status=Book.Status.BORROWED,
+    ).order_by('-borrow_date')
 
+    return render(
+        request,
+        'library/my_books.html',
+        {'books': books}
+    )
+
+
+# Person 5: Admin Book Management (CRUD)
 
 @admin_required
 def admin_book_list(request):
-    books = Book.objects.select_related('borrowed_by').order_by('title')
-    return render(request, 'library/admin_book_list.html', {'books': books})
+    books = Book.objects.select_related(
+        'borrowed_by'
+    ).order_by('title')
+
+    return render(
+        request,
+        'library/admin_book_list.html',
+        {'books': books}
+    )
 
 
 @admin_required
 def book_create(request):
-    form = BookModelForm(request.POST or None)
-    if request.method == 'POST' and form.is_valid():
-        book = form.save()
-        messages.success(request, 'Book added successfully.')
-        return redirect('library:admin_book_list')
-    return render(request, 'library/book_form.html', {'form': form, 'page_title': 'Add Book'})
+    if request.method == 'POST':
+        form = BookForm(request.POST)
+
+        if form.is_valid():
+            book = form.save(commit=False)
+            book.status = Book.Status.AVAILABLE
+            book.borrowed_by = None
+            book.borrow_date = None
+            book.save()
+
+            messages.success(
+                request,
+                f'"{book.title}" was added successfully.'
+            )
+
+            return redirect('library:admin_book_list')
+
+    else:
+        form = BookForm()
+
+    return render(request, 'library/book_form.html', {
+        'form': form,
+        'is_edit': False,
+    })
 
 
 @admin_required
-def book_update(request, book_id):
+def book_edit(request, book_id):
     book = get_object_or_404(Book, pk=book_id)
-    form = BookModelForm(request.POST or None, instance=book)
-    if request.method == 'POST' and form.is_valid():
-        form.save()
-        messages.success(request, 'Book updated successfully.')
-        return redirect('library:admin_book_list')
-    return render(request, 'library/book_form.html', {'form': form, 'page_title': 'Edit Book', 'book': book})
+
+    if request.method == 'POST':
+        form = BookForm(request.POST, instance=book)
+
+        if form.is_valid():
+            book = form.save()
+
+            messages.success(
+                request,
+                f'"{book.title}" was updated successfully.'
+            )
+
+            return redirect('library:admin_book_list')
+
+    else:
+        form = BookForm(instance=book)
+
+    return render(request, 'library/book_form.html', {
+        'form': form,
+        'book': book,
+        'is_edit': True,
+    })
 
 
 @admin_required
 def book_delete(request, book_id):
     book = get_object_or_404(Book, pk=book_id)
-    if request.method == 'POST':
-        if book.status == Book.Status.BORROWED:
-            messages.error(request, 'Borrowed books cannot be deleted. Return the book first.')
-            return redirect('library:admin_book_list')
-        book.delete()
-        messages.success(request, 'Book deleted permanently.')
+
+    if book.status == Book.Status.BORROWED:
+        messages.error(
+            request,
+            'You cannot delete a borrowed book.'
+        )
         return redirect('library:admin_book_list')
-    return render(request, 'library/book_confirm_delete.html', {'book': book})
+
+    if request.method == 'POST':
+        deleted_count, _ = Book.objects.filter(
+            pk=book_id,
+            status=Book.Status.AVAILABLE,
+        ).delete()
+
+        if deleted_count > 0:
+            messages.success(
+                request,
+                f'"{book.title}" was deleted successfully.'
+            )
+        else:
+            messages.error(
+                request,
+                'Could not delete the book. It may be borrowed or already removed.'
+            )
+
+        return redirect('library:admin_book_list')
+
+    return render(
+        request,
+        'library/book_confirm_delete.html',
+        {'book': book}
+    )
