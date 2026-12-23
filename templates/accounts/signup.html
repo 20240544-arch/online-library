@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Sign Up{% endblock %}
+
+{% block content %}
+<style>
+    .auth-wrapper { display: flex; justify-content: center; padding: 40px 16px; }
+    .auth-box {
+        width: 100%; max-width: 440px; padding: 35px; background: #ffffff;
+        border-radius: var(--radius, 12px); border: 1px solid var(--border-color, #e2e8f0);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    }
+    .auth-header { text-align: center; margin-bottom: 25px; }
+    .auth-header h2 { color: #1e3a8a; font-size: 28px; font-weight: 700; margin: 0; }
+    .input-box { margin-bottom: 15px; }
+    .input-box .input-field {
+        width: 100%; height: 50px; font-size: 15px; padding: 0 20px; background: #ffffff;
+        border-radius: 8px; border: 1px solid #cbd5e1; outline: none;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .input-box .input-field:focus { border-color: #1e3a8a; box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.15); }
+    /* red / green border after the user has interacted with the field */
+    .input-box .input-field:user-valid { border-color: #16a34a; }
+    .input-box .input-field:user-invalid,
+    .input-box.has-error .input-field { border-color: #dc2626; }
+    .field-error { color: #dc2626; font-size: 13.6px; font-weight: 600; margin-top: 5px; }
+    .submit-btn {
+        width: 100%; height: 50px; background: #1e3a8a; color: #ffffff; border: none;
+        border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 10px;
+        transition: background 0.2s;
+    }
+    .submit-btn:hover { background: #172554; }
+    .auth-link { text-align: center; font-size: 14px; margin-top: 15px; color: #475569; }
+    .auth-link a { color: #1e3a8a; font-weight: 600; text-decoration: none; }
+    .auth-link a:hover { text-decoration: underline; }
+    .form-message { padding: 10px 14px; border-radius: 8px; margin-bottom: 15px; font-size: 14.4px; font-weight: 600; }
+    .form-message-error { background: #fee2e2; color: #dc2626; }
+</style>
+
+<div class="auth-wrapper">
+    <div class="auth-box">
+        <div class="auth-header">
+            <h2>Create Account</h2>
+        </div>
+
+        {% if form.non_field_errors %}
+        <div class="form-message form-message-error" role="alert">
+            {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="post" action="{% url 'accounts:signup' %}" id="signup-form" data-availability-url="{% url 'accounts:availability' %}">
+            {% csrf_token %}
+
+            <div class="input-box{% if form.username.errors %} has-error{% endif %}">
+                {{ form.username }}
+                {% for error in form.username.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="input-box{% if form.email.errors %} has-error{% endif %}">
+                {{ form.email }}
+                {% for error in form.email.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="input-box{% if form.password1.errors %} has-error{% endif %}">
+                {{ form.password1 }}
+                {% for error in form.password1.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="input-box{% if form.password2.errors %} has-error{% endif %}">
+                {{ form.password2 }}
+                {% for error in form.password2.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="input-box{% if form.role.errors %} has-error{% endif %}">
+                {{ form.role }}
+                {% for error in form.role.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+            </div>
+
+            <button type="submit" class="submit-btn" id="submit">Sign Up</button>
+        </form>
+
+        <div class="auth-link">
+            <p>Already have an account? <a href="{% url 'accounts:login' %}">Login</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}<script src="{% static 'js/form-validation.js' %}" defer></script>{% endblock %}

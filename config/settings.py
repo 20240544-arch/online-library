@@ -44,6 +44,7 @@ INSTALLED_APPS = [
 
 # Custom User model
 AUTH_USER_MODEL = 'accounts.User'
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Database-backed sessions
 SESSION_ENGINE = 'django.contrib.sessions.backends.db'
@@ -130,8 +131,11 @@ STATICFILES_DIRS = [BASE_DIR / 'static']
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+
+# ---- Person 2 (authentication) ----
+LOGIN_URL = 'accounts:login'
+LOGIN_REDIRECT_URL = 'library:book_list'
+LOGOUT_REDIRECT_URL = 'accounts:login'
+SESSION_COOKIE_AGE = 60 * 30          # session expires after 30 minutes without activity
+SESSION_SAVE_EVERY_REQUEST = True     # ...and the 30 minutes restart on every request

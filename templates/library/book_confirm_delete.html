@@ -1,23 +1,53 @@
+
 {% extends 'base.html' %}
 
 {% block title %}Delete Book{% endblock %}
 
 {% block content %}
 <div class="form-container">
+    <p class="eyebrow">Administration</p>
+
     <h1>Delete Book</h1>
+
     <p>
         Are you sure you want to delete
-        <strong>"{{ book.title }}"</strong> by {{ book.author }}
-        (ID-{{ book.id }})?
-    </p>
-    <p class="alert alert-error" role="alert">
-        This data will be deleted permanently and this action cannot be undone.
+        <strong>"{{ book.title }}"</strong>
+        by {{ book.author }} (ID-{{ book.id }})?
     </p>
 
-    <form method="post" class="form-buttons">
-        {% csrf_token %}
-        <button type="submit" class="btn delete-btn">Delete</button>
-        <a href="{% url 'library:admin_book_list' %}" class="btn btn-secondary">Cancel</a>
-    </form>
+    {% if book.status == 'Borrowed' %}
+        <p class="alert alert-error" role="alert">
+            This book is currently borrowed and cannot be deleted.
+            It must be returned first.
+        </p>
+
+        <a
+            href="{% url 'library:admin_book_list' %}"
+            class="btn btn-secondary"
+        >
+            Back to Books
+        </a>
+
+    {% else %}
+        <p class="alert alert-error" role="alert">
+            This data will be deleted permanently.
+            This action cannot be undone.
+        </p>
+
+        <form method="post" class="form-buttons">
+            {% csrf_token %}
+
+            <button type="submit" class="btn delete-btn">
+                Delete Permanently
+            </button>
+
+            <a
+                href="{% url 'library:admin_book_list' %}"
+                class="btn btn-secondary"
+            >
+                Cancel
+            </a>
+        </form>
+    {% endif %}
 </div>
 {% endblock %}

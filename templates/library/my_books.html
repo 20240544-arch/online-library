@@ -1,17 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Borrowed Books</title>
-</head>
-<body>
-
-<h1>My Borrowed Books</h1>
+{% extends 'base.html' %}
+{% block title %}My Borrowed Books{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">Your shelf</p><h1>My Borrowed Books</h1></div></section>
 
 {% if books %}
 {% for book in books %}
-<div class="book-card">
+<article class="card book-card">
     <h2>{{ book.title }}</h2>
     <p>Author: {{ book.author }}</p>
     <p>Category: {{ book.category }}</p>
@@ -22,13 +16,11 @@
         {% csrf_token %}
         <button type="submit">Return Book</button>
     </form>
-</div>
+</article>
 {% endfor %}
 {% else %}
 <p>You have no borrowed books.</p>
 {% endif %}
 
-<a href="/">Back to Home</a>
-
-</body>
-</html>
+<a class="btn btn-secondary" href="{% url 'library:book_list' %}">Back to catalogue</a>
+{% endblock %}

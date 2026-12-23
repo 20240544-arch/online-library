@@ -1,10 +1,18 @@
+
 {% extends 'base.html' %}
 
-{% block title %}{% if is_edit %}Edit Book{% else %}Add Book{% endif %}{% endblock %}
+{% block title %}
+    {% if is_edit %}Edit Book{% else %}Add Book{% endif %}
+{% endblock %}
 
 {% block content %}
 <div class="form-container">
-    <h1 id="page-heading">{% if is_edit %}Edit Book{% else %}Add Book{% endif %}</h1>
+    <p class="eyebrow">Administration</p>
+
+    <h1 id="page-heading">
+        {% if is_edit %}Edit Book{% else %}Add Book{% endif %}
+    </h1>
+
     <p>Enter the book information below.</p>
 
     <form method="post" class="book-form">
@@ -27,18 +35,38 @@
         </div>
 
         {% for field in form %}
-            <div>
-                <label for="{{ field.id_for_label }}">{{ field.label }} *</label>
+            <div class="form-field">
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }} *
+                </label>
+
                 {{ field }}
-                {{ field.errors }}
+
+                {% if field.help_text %}
+                    <small>{{ field.help_text }}</small>
+                {% endif %}
+
+                {% for error in field.errors %}
+                    <p class="field-error">{{ error }}</p>
+                {% endfor %}
             </div>
         {% endfor %}
 
         <div class="form-buttons">
             <button type="submit" class="btn btn-primary">
-                {% if is_edit %}Save Changes{% else %}Save Book{% endif %}
+                {% if is_edit %}
+                    Save Changes
+                {% else %}
+                    Save Book
+                {% endif %}
             </button>
-            <a href="{% url 'library:admin_book_list' %}" class="btn btn-secondary">Cancel</a>
+
+            <a
+                href="{% url 'library:admin_book_list' %}"
+                class="btn btn-secondary"
+            >
+                Cancel
+            </a>
         </div>
     </form>
 </div>
