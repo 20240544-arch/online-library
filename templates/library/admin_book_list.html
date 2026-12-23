@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<section class="admin-header">
+    <h1>Admin Dashboard</h1>
+    <p>Manage books in Alexandria Digital Library.</p>
+</section>
+
+<section class="admin-section">
+    <div class="admin-top">
+        <h2>Books Management</h2>
+        <a href="{% url 'library:book_create' %}" class="btn btn-primary">+ Add New Book</a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p class="alert alert-{{ message.tags }}" role="alert">{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    {% if books %}
+    <div class="table-wrapper">
+        <table class="books-table">
+            <thead>
+                <tr>
+                    <th>Book ID</th>
+                    <th>Title</th>
+                    <th>Author</th>
+                    <th>Category</th>
+                    <th>Availability</th>
+                    <th>Borrowed By</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for book in books %}
+                <tr>
+                    <td>ID-{{ book.id }}</td>
+                    <td>{{ book.title }}</td>
+                    <td>{{ book.author }}</td>
+                    <td>{{ book.category }}</td>
+                    <td>
+                        <span class="badge {% if book.status == 'Available' %}badge-available{% else %}badge-borrowed{% endif %}">
+                            {{ book.status }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if book.borrowed_by %}
+                            {{ book.borrowed_by.username }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'library:book_edit' book.id %}" class="edit-btn">Edit</a>
+                        <a href="{% url 'library:book_delete' book.id %}" class="delete-btn">Delete</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <section class="empty-state">
+        <h3>No Books Yet</h3>
+        <p>The library has no books at the moment. Click "+ Add New Book" to add your first book.</p>
+    </section>
+    {% endif %}
+</section>
+{% endblock %}
