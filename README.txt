@@ -32,6 +32,7 @@ URLS
 ----
 /                         Home
 /accounts/signup/         Register
+/accounts/availability/   Browser feedback for signup username/email availability (GET)
 /accounts/login/          Login
 /accounts/logout/         Logout (POST only)
 /books/                   Catalogue and combined GET search

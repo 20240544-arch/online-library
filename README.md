@@ -18,6 +18,7 @@ The project uses SQLite by default. New public registrations may choose the app 
 |---|---|---|
 | `/` | Home | Public |
 | `/accounts/signup/` | Registration | Guests |
+| `/accounts/availability/` | Signup username/email availability feedback | GET |
 | `/accounts/login/` | Login | Guests |
 | `/accounts/logout/` | Logout (POST) | Signed in |
 | `/books/` | Catalogue and combined search | Signed in |

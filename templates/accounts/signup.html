@@ -50,7 +50,7 @@
         </div>
         {% endif %}
 
-        <form method="post" action="{% url 'accounts:signup' %}" id="signup-form">
+        <form method="post" action="{% url 'accounts:signup' %}" id="signup-form" data-availability-url="{% url 'accounts:availability' %}">
             {% csrf_token %}
 
             <div class="input-box{% if form.username.errors %} has-error{% endif %}">

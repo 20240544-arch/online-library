@@ -7,8 +7,9 @@ logout  : Django's LogoutView, POST only (a GET request gets "405 Method Not All
 """
 from django.contrib import messages
 from django.contrib.auth import views as auth_views
-from django.http import HttpResponseRedirect
+from django.http import HttpResponseRedirect, JsonResponse
 from django.urls import NoReverseMatch, reverse, reverse_lazy
+from django.views.decorators.http import require_GET
 from django.views.generic import FormView
 
 from .forms import LoginForm, SignUpForm
@@ -22,6 +23,17 @@ ADMIN_HOME = 'library:admin_book_list'
 # "Remember Me" keeps the session for 14 days. Without it the session lasts
 # SESSION_COOKIE_AGE seconds (set in settings.py) and is renewed on every request.
 REMEMBER_ME_AGE = 60 * 60 * 24 * 14
+
+
+@require_GET
+def signup_availability(request):
+    """Check signup field availability for browser feedback; signup rechecks on POST."""
+    username = request.GET.get('username', '').strip()
+    email = request.GET.get('email', '').strip()
+    return JsonResponse({
+        'username_available': not username or not User.objects.filter(username__iexact=username).exists(),
+        'email_available': not email or not User.objects.filter(email__iexact=email).exists(),
+    })
 
 
 def home_url_for(user):

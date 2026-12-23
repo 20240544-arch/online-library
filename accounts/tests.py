@@ -143,6 +143,24 @@ class SignUpTests(TestCase):
         self.assertEqual(strict.post(self.url, signup_data()).status_code, 403)
 
 
+class SignupAvailabilityTests(TestCase):
+    def test_signup_field_availability_is_case_insensitive(self):
+        User.objects.create_user('sara_01', 'Sara@example.com', PASSWORD)
+        response = self.client.get(reverse('accounts:availability'), {
+            'username': 'SARA_01', 'email': 'sara@EXAMPLE.com',
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {
+            'username_available': False, 'email_available': False,
+        })
+
+    def test_blank_signup_fields_are_available(self):
+        response = self.client.get(reverse('accounts:availability'))
+        self.assertEqual(response.json(), {
+            'username_available': True, 'email_available': True,
+        })
+
+
 @override_settings(TEMPLATES=TEST_TEMPLATES)
 class LoginTests(TestCase):
     url = '/accounts/login/'
