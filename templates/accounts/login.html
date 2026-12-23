@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<style>
+    .auth-wrapper { display: flex; justify-content: center; padding: 40px 16px; }
+    .auth-box {
+        width: 100%; max-width: 440px; padding: 35px; background: #ffffff;
+        border-radius: var(--radius, 12px); border: 1px solid var(--border-color, #e2e8f0);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    }
+    .auth-header { text-align: center; margin-bottom: 25px; }
+    .auth-header h2 { color: #1e3a8a; font-size: 28px; font-weight: 700; margin: 0; }
+    .input-box { margin-bottom: 15px; }
+    .input-box .input-field {
+        width: 100%; height: 50px; font-size: 15px; padding: 0 20px; background: #ffffff;
+        border-radius: 8px; border: 1px solid #cbd5e1; outline: none;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .input-box .input-field:focus { border-color: #1e3a8a; box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.15); }
+    .input-box .input-field:user-invalid,
+    .input-box.has-error .input-field { border-color: #dc2626; }
+    .field-error { color: #dc2626; font-size: 13.6px; font-weight: 600; margin-top: 5px; }
+    .forgot { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; font-size: 14px; }
+    .forgot .remember { display: flex; align-items: center; color: #475569; }
+    .forgot input[type="checkbox"] { margin-right: 8px; cursor: pointer; }
+    .forgot label { cursor: pointer; }
+    .forgot a { color: #1e3a8a; text-decoration: none; }
+    .forgot a:hover { text-decoration: underline; }
+    .submit-btn {
+        width: 100%; height: 50px; background: #1e3a8a; color: #ffffff; border: none;
+        border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: background 0.2s;
+    }
+    .submit-btn:hover { background: #172554; }
+    .auth-link { text-align: center; font-size: 14px; margin-top: 15px; color: #475569; }
+    .auth-link a { color: #1e3a8a; font-weight: 600; text-decoration: none; }
+    .auth-link a:hover { text-decoration: underline; }
+    .form-message { padding: 10px 14px; border-radius: 8px; margin-bottom: 15px; font-size: 14.4px; font-weight: 600; }
+    .form-message-error { background: #fee2e2; color: #dc2626; }
+</style>
+
+<div class="auth-wrapper">
+    <div class="auth-box">
+        <div class="auth-header">
+            <h2>Login</h2>
+        </div>
+
+        {% if form.non_field_errors %}
+        <div class="form-message form-message-error" role="alert">
+            {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="post" action="{% url 'accounts:login' %}" id="login-form">
+            {% csrf_token %}
+            {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+            <div class="input-box{% if form.username.errors %} has-error{% endif %}">
+                {{ form.username }}
+                {% for error in form.username.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="input-box{% if form.password.errors %} has-error{% endif %}">
+                {{ form.password }}
+                {% for error in form.password.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="forgot">
+                <div class="remember">
+                    {{ form.remember_me }}
+                    <label for="{{ form.remember_me.id_for_label }}">Remember Me</label>
+                </div>
+                <a href="#">Forgot password?</a>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submit">Sign In</button>
+        </form>
+
+        <div class="auth-link">
+            <p>Don't have an account? <a href="{% url 'accounts:signup' %}">Sign Up</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}<script src="{% static 'js/form-validation.js' %}" defer></script>{% endblock %}

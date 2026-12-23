@@ -4,6 +4,7 @@ from . import views
 app_name = 'library'
 
 urlpatterns = [
+    path('', views.home, name='home'),
     # Person 3: catalogue and details
     path('books/', views.book_list, name='book_list'),
     path('books/<int:book_id>/', views.book_detail, name='book_detail'),
@@ -24,4 +25,8 @@ urlpatterns = [
         views.my_borrowed_books,
         name='my_borrowed_books'
     ),
+    path('manage/books/', views.admin_book_list, name='admin_book_list'),
+    path('manage/books/add/', views.book_create, name='book_create'),
+    path('manage/books/<int:book_id>/edit/', views.book_update, name='book_update'),
+    path('manage/books/<int:book_id>/delete/', views.book_delete, name='book_delete'),
 ]

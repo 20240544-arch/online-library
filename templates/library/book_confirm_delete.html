@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block title %}Delete {{ book.title }}{% endblock %}
+{% block content %}
+<section class="form-panel"><p class="eyebrow">Permanent action</p><h1>Delete this book?</h1><p>Delete <strong>{{ book.title }}</strong> by {{ book.author }}? This action cannot be undone.</p>
+{% if book.status == 'Borrowed' %}<p class="message error">This book is currently borrowed and cannot be deleted. It must be returned first.</p>{% else %}<form method="post">{% csrf_token %}<div class="actions"><button class="btn btn-danger" type="submit">Delete permanently</button><a class="btn btn-secondary" href="{% url 'library:admin_book_list' %}">Cancel</a></div></form>{% endif %}</section>
+{% endblock %}
