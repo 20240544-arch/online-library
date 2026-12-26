@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from .forms import BookModelForm
+from .forms import BookForm
 from .models import Book
 
 User = get_user_model()
@@ -21,7 +21,7 @@ def book_data(**overrides):
 
 class BookFormTests(TestCase):
     def test_valid_book_form_omits_borrowing_and_status_fields(self):
-        form = BookModelForm(data=book_data())
+        form = BookForm(data=book_data())
         self.assertTrue(form.is_valid(), form.errors)
         self.assertEqual(set(form.fields), {'title', 'author', 'category', 'description'})
         book = form.save()
@@ -32,11 +32,11 @@ class BookFormTests(TestCase):
     def test_title_and_description_lengths_are_checked(self):
         for data in (book_data(title='A'), book_data(description='Too short')):
             with self.subTest(data=data):
-                self.assertFalse(BookModelForm(data=data).is_valid())
+                self.assertFalse(BookForm(data=data).is_valid())
 
     def test_author_allows_only_letters_spaces_dots_and_hyphens(self):
-        self.assertTrue(BookModelForm(data=book_data(author='Mary Jane-O.')).is_valid())
-        self.assertFalse(BookModelForm(data=book_data(author='Mary Jane2')).is_valid())
+        self.assertTrue(BookForm(data=book_data(author='Mary Jane-O.')).is_valid())
+        self.assertFalse(BookForm(data=book_data(author='Mary Jane2')).is_valid())
 
 
 class LibraryWorkflowTests(TestCase):
@@ -55,8 +55,42 @@ class LibraryWorkflowTests(TestCase):
         self.client.force_login(self.reader)
         response = self.client.get(reverse('library:book_list'), {'title': 'good', 'author': 'writer', 'category': 'Fiction'})
         self.assertContains(response, 'A Good Book')
-        self.assertContains(response, 'Showing 1 of 1 book(s).')
+        self.assertContains(response, 'Showing 1–1 of 1 matching book(s)')
         self.assertEqual(response.context['form']['title'].value(), 'good')
+
+    def test_catalogue_paginates_and_preserves_search_filters(self):
+        self.client.force_login(self.reader)
+        for index in range(13):
+            Book.objects.create(**book_data(title=f'Page Book {index:02d}'))
+
+        url = reverse('library:book_list')
+        response = self.client.get(url, {
+            'title': 'Page Book', 'category': Book.Category.FICTION,
+        })
+        self.assertEqual(len(response.context['books']), 12)
+        self.assertEqual(response.context['page_obj'].paginator.count, 13)
+        self.assertContains(response, '?title=Page+Book&amp;category=Fiction&amp;page=2')
+
+        response = self.client.get(url, {
+            'title': 'Page Book', 'category': Book.Category.FICTION, 'page': '2',
+        })
+        self.assertEqual(len(response.context['books']), 1)
+        self.assertEqual(response.context['page_obj'].start_index(), 13)
+
+    def test_admin_book_list_paginates(self):
+        self.client.force_login(self.admin)
+        for index in range(12):
+            Book.objects.create(**book_data(title=f'Admin Book {index:02d}'))
+
+        url = reverse('library:admin_book_list')
+        response = self.client.get(url)
+        self.assertEqual(len(response.context['books']), 12)
+        self.assertEqual(response.context['page_obj'].paginator.count, 13)
+        self.assertContains(response, '?page=2')
+
+        response = self.client.get(url, {'page': '2'})
+        self.assertEqual(len(response.context['books']), 1)
+        self.assertEqual(response.context['page_obj'].number, 2)
 
     def test_user_can_borrow_and_only_the_borrower_can_return(self):
         self.client.force_login(self.reader)
@@ -101,7 +135,7 @@ class LibraryWorkflowTests(TestCase):
         created = Book.objects.get(title='New Book')
         self.assertEqual(created.status, Book.Status.AVAILABLE)
 
-        response = self.client.post(reverse('library:book_update', args=[created.pk]), book_data(title='Updated Book'))
+        response = self.client.post(reverse('library:book_edit', args=[created.pk]), book_data(title='Updated Book'))
         self.assertRedirects(response, reverse('library:admin_book_list'))
         created.refresh_from_db()
         self.assertEqual(created.title, 'Updated Book')

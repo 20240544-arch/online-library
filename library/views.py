@@ -3,6 +3,7 @@ from functools import wraps
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -12,6 +13,8 @@ from accounts.models import User
 
 from .forms import BookForm, SearchForm
 from .models import Book
+
+BOOKS_PER_PAGE = 12
 
 
 def admin_required(view_func):
@@ -44,7 +47,7 @@ def home(request):
 def book_list(request):
     form = SearchForm(request.GET or None)
 
-    books = Book.objects.all().order_by('title')
+    books = Book.objects.all().order_by('title', 'pk')
     searching = False
 
     if form.is_valid():
@@ -63,10 +66,17 @@ def book_list(request):
 
         searching = bool(title or author or category)
 
+    paginator = Paginator(books, BOOKS_PER_PAGE)
+    page_obj = paginator.get_page(request.GET.get('page'))
+    query_params = request.GET.copy()
+    query_params.pop('page', None)
+
     return render(request, 'library/book_list.html', {
         'form': form,
-        'books': books,
-        'result_count': books.count(),
+        'books': page_obj.object_list,
+        'page_obj': page_obj,
+        'query_params': query_params.urlencode(),
+        'result_count': paginator.count,
         'total_count': Book.objects.count(),
         'searching': searching,
     })
@@ -152,12 +162,14 @@ def my_borrowed_books(request):
 def admin_book_list(request):
     books = Book.objects.select_related(
         'borrowed_by'
-    ).order_by('title')
+    ).order_by('title', 'pk')
+    paginator = Paginator(books, BOOKS_PER_PAGE)
+    page_obj = paginator.get_page(request.GET.get('page'))
 
     return render(
         request,
         'library/admin_book_list.html',
-        {'books': books}
+        {'books': page_obj.object_list, 'page_obj': page_obj}
     )
 
 

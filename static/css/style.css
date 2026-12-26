@@ -293,6 +293,24 @@ footer {
   margin: 32px 0;
 }
 
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.pagination [aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.pagination-status {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
 .books-section h2 {
   color: var(--primary-color);
   margin-bottom: 8px;
